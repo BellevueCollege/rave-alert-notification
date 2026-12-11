@@ -74,7 +74,7 @@ class BCEmergencyAlert extends HTMLElement {
             // Set Message Text
             this._messageText.textContent = messageText + ' ';
 
-            // Build link safely and add to message text
+            // Build link and add to message text
             if (messageInfoURL) {
                 const link = document.createElement('a');
                 link.href = messageInfoURL;

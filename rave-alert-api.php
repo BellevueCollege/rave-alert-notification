@@ -85,7 +85,7 @@ class Rave_Alert_API {
 					'headline'    => $alert->info->headline,
 					'description' => $alert->info->description,
 					'class'       => $alert->info->class, //is a string
-					'more_info'   => bc_rave_return_more_info_link() . '/' . $alert->identifier
+					'more_info'   => self::rave_build_more_info_link( $alert->identifier )
 				)
 			); 
 			return $alert_info;
@@ -93,6 +93,21 @@ class Rave_Alert_API {
 			return false;
 		}
 
+	}
+
+	/**
+	 * Build the More Information link for an alert.
+	 *
+	 * @param mixed $identifier CAP alert identifier from the external feed.
+	 * @return string Link to the archived alert, or an empty string when the identifier is not a decimal id.
+	 */
+	private static function rave_build_more_info_link( $identifier ): string {
+		if ( ! ctype_digit( (string) $identifier ) ) {
+			return '';
+		}
+
+		// Root archive paths are "/", and "/" . "/" . $id becomes a protocol-relative URL.
+		return untrailingslashit( bc_rave_return_more_info_link() ) . '/' . $identifier;
 	}
 
 	/*
