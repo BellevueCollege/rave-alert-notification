@@ -15,12 +15,35 @@ class CAP_Alert {
 
 	public function get_alert(){
 
-		//Load XML File and get values
-		
-		//$url = 'http://www.getrave.com/cap/bellevuecollege/channel3';
-		$xml = simplexml_load_file( $this->url );
-		//$xml = simplexml_load_file($url) or die("Rave Alert Error: Cannot create object.");
-		
+		$response = wp_remote_get(
+			$this->url,
+			array(
+				'timeout' => 15,
+			)
+		);
+
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return false;
+		}
+
+		$body = wp_remote_retrieve_body( $response );
+		if ( '' === $body ) {
+			return false;
+		}
+
+		// Block DTD/entity network and file access while parsing untrusted CAP XML.
+		$previous_entity_loader = libxml_set_external_entity_loader(
+			static function () {
+				return null;
+			}
+		);
+
+		try {
+			$xml = simplexml_load_string( $body, 'SimpleXMLElement', LIBXML_NONET );
+		} finally {
+			libxml_set_external_entity_loader( $previous_entity_loader );
+		}
+
 		if ( !empty( $xml ) ) {
 			$identifier  = (string)$xml->identifier;
 			$msg_type    = (string)$xml->msgType;
@@ -81,16 +104,15 @@ class CAP_Alert {
 	public static function clear_kinsta_cache() {
 		bc_rave_log( 'Trying to clear Kinsta Cache with URL: ' .  network_site_url('/kinsta-clear-cache-all') );
 		$response = wp_remote_get( network_site_url('/kinsta-clear-cache-all'), [
-			'sslverify' => false, 
-			'timeout'   => 5
+			'timeout' => 5,
 		] );
-
-		bc_rave_log( 'Response Code: ' . $response['response']['code'] );
 
 		if ( is_wp_error( $response ) ) {
 			bc_rave_log( 'Cache Not Cleared: ' . $response->get_error_message(), true );
 			return null;
 		}
+
+		bc_rave_log( 'Response Code: ' . $response['response']['code'] );
 
 		if ( 200 !== $response['response']['code'] ) {
 			bc_rave_log( 'Cache Not Cleared: ' . $response['response']['message'], true );
