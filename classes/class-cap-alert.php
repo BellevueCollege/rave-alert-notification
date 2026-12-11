@@ -104,16 +104,15 @@ class CAP_Alert {
 	public static function clear_kinsta_cache() {
 		bc_rave_log( 'Trying to clear Kinsta Cache with URL: ' .  network_site_url('/kinsta-clear-cache-all') );
 		$response = wp_remote_get( network_site_url('/kinsta-clear-cache-all'), [
-			'sslverify' => false, 
-			'timeout'   => 5
+			'timeout' => 5,
 		] );
-
-		bc_rave_log( 'Response Code: ' . $response['response']['code'] );
 
 		if ( is_wp_error( $response ) ) {
 			bc_rave_log( 'Cache Not Cleared: ' . $response->get_error_message(), true );
 			return null;
 		}
+
+		bc_rave_log( 'Response Code: ' . $response['response']['code'] );
 
 		if ( 200 !== $response['response']['code'] ) {
 			bc_rave_log( 'Cache Not Cleared: ' . $response['response']['message'], true );
