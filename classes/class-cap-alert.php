@@ -15,12 +15,35 @@ class CAP_Alert {
 
 	public function get_alert(){
 
-		//Load XML File and get values
-		
-		//$url = 'http://www.getrave.com/cap/bellevuecollege/channel3';
-		$xml = simplexml_load_file( $this->url );
-		//$xml = simplexml_load_file($url) or die("Rave Alert Error: Cannot create object.");
-		
+		$response = wp_remote_get(
+			$this->url,
+			array(
+				'timeout' => 15,
+			)
+		);
+
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return false;
+		}
+
+		$body = wp_remote_retrieve_body( $response );
+		if ( '' === $body ) {
+			return false;
+		}
+
+		// Block DTD/entity network and file access while parsing untrusted CAP XML.
+		$previous_entity_loader = libxml_set_external_entity_loader(
+			static function () {
+				return null;
+			}
+		);
+
+		try {
+			$xml = simplexml_load_string( $body, 'SimpleXMLElement', LIBXML_NONET );
+		} finally {
+			libxml_set_external_entity_loader( $previous_entity_loader );
+		}
+
 		if ( !empty( $xml ) ) {
 			$identifier  = (string)$xml->identifier;
 			$msg_type    = (string)$xml->msgType;
