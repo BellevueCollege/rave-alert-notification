@@ -197,8 +197,8 @@ function bc_rave_create_rave_post( $xml_data ) {
 		){
 
 		$event            = $xml_data["event"];
-		$headline         = $xml_data["headline"];
-		$description      = $xml_data["description"];
+		$headline         = bc_rave_get_plain_alert_text( $xml_data["headline"] );
+		$description      = bc_rave_get_plain_alert_text( $xml_data["description"] );
 		$identifier       = $xml_data["identifier"];
 		$bc_rave_network_settings = get_site_option( 'ravealert_network_settings' );
 		$check_to_archive = $bc_rave_network_settings['ravealert_do_archive'];
@@ -245,6 +245,20 @@ function bc_rave_create_rave_post( $xml_data ) {
 	}
 
 	return $post_return_value;
+}
+
+/**
+ * Convert CAP alert text to plain text that WordPress will not run as a shortcode or embed.
+ *
+ * @param string $text Headline or description from the CAP feed.
+ * @return string Plain text that is safe to store in post content or a summary field.
+ */
+function bc_rave_get_plain_alert_text( $text ) {
+	$text = strip_shortcodes( wp_strip_all_tags( $text ) );
+
+	// strip_shortcodes() leaves escaped [[tags]] and unregistered tags behind, and autoembed
+	// fetches any "http://" URL alone on a line. Encoding these characters keeps them as text.
+	return str_replace( array( '[', ']', '://' ), array( '&#91;', '&#93;', '&#58;//' ), $text );
 }
 
 
