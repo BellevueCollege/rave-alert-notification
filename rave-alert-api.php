@@ -98,23 +98,16 @@ class Rave_Alert_API {
 	/**
 	 * Build the More Information link for an alert.
 	 *
-	 * The identifier comes from the external CAP feed, so it is only used when it is a plain
-	 * decimal id. Anything else could turn the link into a URL on another host.
-	 *
-	 * @param mixed $identifier CAP alert identifier.
+	 * @param mixed $identifier CAP alert identifier from the external feed.
 	 * @return string Link to the archived alert, or an empty string when the identifier is not a decimal id.
 	 */
 	private static function rave_build_more_info_link( $identifier ): string {
-		$is_decimal_id = is_string( $identifier ) && 1 === preg_match( '/^\d+$/D', $identifier );
-		if ( ! $is_decimal_id ) {
+		if ( ! ctype_digit( (string) $identifier ) ) {
 			return '';
 		}
 
-		// Drop the trailing slash so a root site path ("/") can't produce "//<id>",
-		// which browsers treat as a link to another host.
-		$archive_url = rtrim( bc_rave_return_more_info_link(), '/' );
-
-		return $archive_url . '/' . $identifier;
+		// Root archive paths are "/", and "/" . "/" . $id becomes a protocol-relative URL.
+		return untrailingslashit( bc_rave_return_more_info_link() ) . '/' . $identifier;
 	}
 
 	/*

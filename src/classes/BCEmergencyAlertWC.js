@@ -74,11 +74,10 @@ class BCEmergencyAlert extends HTMLElement {
             // Set Message Text
             this._messageText.textContent = messageText + ' ';
 
-            // Build link safely and add to message text
-            const safeInfoURL = this._sanitizeInfoURL( messageInfoURL );
-            if (safeInfoURL) {
+            // Build link and add to message text
+            if (messageInfoURL) {
                 const link = document.createElement('a');
-                link.href = safeInfoURL;
+                link.href = messageInfoURL;
                 link.textContent = 'More Information';
                 this._messageText.appendChild(link);
             }
@@ -137,39 +136,6 @@ class BCEmergencyAlert extends HTMLElement {
             .split(/\s+/)
             .filter(Boolean)
             .filter(t => SAFE.test(t));
-    }
-
-    /**
-     * Return the More Information URL only if it is an http(s) link on this site or on
-     * the network site that serves the alert API. The URL is built from external feed data.
-     *
-     * @param {string} url Candidate link URL.
-     * @returns {string|null} Absolute URL, or null when the link is not allowed.
-     */
-    _sanitizeInfoURL( url ) {
-        if ( ! url ) return null;
-
-        let parsedURL;
-        try {
-            parsedURL = new URL( url, window.location.href );
-        } catch ( error ) {
-            return null;
-        }
-
-        const isWebProtocol = 'http:' === parsedURL.protocol || 'https:' === parsedURL.protocol;
-        if ( ! isWebProtocol ) return null;
-
-        const allowedHosts = [ window.location.host ];
-        const restURL = window.rave_alert_settings?.rest_url;
-        if ( restURL ) {
-            try {
-                allowedHosts.push( new URL( restURL ).host );
-            } catch ( error ) {
-                // Ignore a malformed REST URL and allow only the current host.
-            }
-        }
-
-        return allowedHosts.includes( parsedURL.host ) ? parsedURL.href : null;
     }
 }
 
