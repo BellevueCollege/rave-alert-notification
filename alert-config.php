@@ -195,7 +195,7 @@ function ravealert_network_settings() {
 								$blog_detail = get_blog_details($net_site->blog_id);
 								$blog_name = $blog_detail->blogname;
 						?>
-							<option value="<?php echo $net_site->blog_id; ?>" <?php echo $site_selected; ?>><?php echo $blog_name; ?></option>
+							<option value="<?php echo esc_attr( $net_site->blog_id ); ?>" <?php echo $site_selected; ?>><?php echo esc_html( $blog_name ); ?></option>
 						<?php } ?>
 						</select>
 						<p><small>If archiving to Posts is enabled, which site should they be sent to?</small></p>
@@ -253,7 +253,7 @@ function ravealert_network_settings() {
 									$term_selected = "selected";
 								}
 								?>
-								<option value="<?php echo $term_id; ?>" <?php echo $term_selected; ?>><?php echo $term_name; ?></option>
+								<option value="<?php echo esc_attr( $term_id ); ?>" <?php echo $term_selected; ?>><?php echo esc_html( $term_name ); ?></option>
 							<?php
 							}
 							restore_current_blog();
