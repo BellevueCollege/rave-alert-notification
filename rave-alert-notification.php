@@ -263,7 +263,6 @@ function bc_rave_log( $message, $webhook = false ) {
 	// Push via webhook to Teams
 	if ( $webhook ) {
 		$webhook_url = $bc_rave_network_settings['teams_error_webhook_url'];
-		bc_rave_log( 'Webhook URL: ' . $webhook_url, false );
 		$card_json = json_encode( array(
 			'type' => 'message',
 			'attachments' => array(
@@ -306,6 +305,9 @@ function bc_rave_log( $message, $webhook = false ) {
 			'headers' => array('Content-Type' => 'application/json'),
 			'body' => $card_json,
 		) );
-		bc_rave_log( "Posted Webhook for Log. Response: " . print_r( $response, true ), false );
+		// The webhook URL is a credential and the full response object contains it,
+		// so only the status reaches the log.
+		$response_status = is_wp_error( $response ) ? $response->get_error_code() : $response['response']['code'];
+		bc_rave_log( "Posted Webhook for Log. Response: $response_status", false );
 	}
 }
